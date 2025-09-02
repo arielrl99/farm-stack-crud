@@ -20,9 +20,9 @@ async def save_task(task: Task):
     new_task = await create_task(task)
     return new_task
 
-@router.put('/', response_model=Task)
-async def put_task(task: Task):
-    new_task = await update_task(task)
+@router.put('/{id}', response_model=Task)
+async def put_task(id: str, task: Task):
+    new_task = await update_task(id, task)
     return new_task
 
 @router.delete('/{id}', status_code=status.HTTP_204_NO_CONTENT)

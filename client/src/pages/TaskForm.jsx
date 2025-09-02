@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import axios from 'axios';
+import { getTasks } from '../api/tasks.js';
 
 const TaskForm = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const params = useParams();
+  const navigate = useNavigate();
   // console.log(params);
 
   const handleSubmit = async (e) => {
@@ -24,25 +26,30 @@ const TaskForm = () => {
     //   },
     // });
 
-    if (!params.id) {
-      // si el id del parametro no existe es xq no hay nada creado
+    try {
+      if (!params.id) {
+        // si el id del parametro no existe es xq no hay nada creado
 
-      const resp = await axios.post('http://localhost:8000/api/tasks', {
-        title,
-        description,
-      });
-      // const data = await resp.json();
-
-      console.log(resp);
-    } else {
-      const resp = await axios.put(
-        `http://localhost:8000/api/tasks/${params.id}`,
-        {
+        const resp = await axios.post('http://localhost:8000/api/tasks', {
           title,
           description,
-        }
-      );
-      console.log(resp);
+        });
+        // const data = await resp.json();
+
+        console.log(resp);
+      } else {
+        const resp = await axios.put(
+          `http://localhost:8000/api/tasks/${params.id}`,
+          {
+            title,
+            description,
+          }
+        );
+        console.log(resp);
+      }
+      navigate('/');
+    } catch (error) {
+      console.log(error);
     }
 
     // console.log(e.target.reset());
@@ -55,38 +62,61 @@ const TaskForm = () => {
 
   useEffect(() => {
     if (params.id) {
-      // console.log('Editing');
-      fetchTask();
-    }
-
-    async function fetchTask() {
-      const res = await axios.get(`http://localhost:8000/api/tasks/`);
-      setTitle(res.data.title);
-      setDescription(res.data.description);
+      getTasks(params.id)
+        .then((res) => {
+          setTitle(res.data.title);
+          setDescription(res.data.description);
+        })
+        .catch((error) => console.log(error));
     }
   }, [params.id]);
 
   return (
     <div className='flex items-center justify-center h-[calc(100vh - 10rem)]'>
-      <form className='bg-zinc-950 p-10' onSubmit={handleSubmit}>
-        <input
-          type='text'
-          placeholder='Type in your title'
-          className='block py-2 px-3 mb-4 w-full text-black bg-cyan-200'
-          onChange={(e) => setTitle(e.target.value)}
-          value={title}
-          autoFocus
-        />
-        <textarea
-          placeholder='decription'
-          rows='3'
-          className='block py-2 px-3 mb-4 w-full text-black bg-cyan-200'
-          onChange={(e) => setDescription(e.target.value)}
-          value={description}
-        ></textarea>
-        {/* <button>Save</button> */}
-        <button>{params.id ? 'Update Task' : 'Create Task'}</button>
-      </form>
+      <div>
+        <form className='bg-zinc-950 p-10' onSubmit={handleSubmit}>
+          <h1 className='text-3xl font-bold my-4'>
+            {params.id ? 'Update Task' : 'Create Task'}
+          </h1>
+          <input
+            type='text'
+            placeholder='Type in your title'
+            className='block py-2 px-3 mb-4 w-full text-black bg-cyan-200'
+            onChange={(e) => setTitle(e.target.value)}
+            value={title}
+            autoFocus
+          />
+          <textarea
+            placeholder='decription'
+            rows='3'
+            className='block py-2 px-3 mb-4 w-full text-black bg-cyan-200'
+            onChange={(e) => setDescription(e.target.value)}
+            value={description}
+          ></textarea>
+          {/* <button>Save</button> */}
+          <button className='bg-white hover:bg-slate-800 hover:text-white text-slate-800 py-2 px-4 rounded'>
+            {params.id ? 'Update Task' : 'Create Task'}
+          </button>
+        </form>
+        {params.id && (
+          <button
+            className='bg-red-500 hover:bg-red-400 text-white py-2 px-4 rounded mt-5'
+            onClick={async () => {
+              try {
+                const res = await axios.delete(
+                  `http://localhost:8000/api/tasks/${params.id}`
+                );
+                console.log(res);
+                navigate('/');
+              } catch (error) {
+                console.log(error);
+              }
+            }}
+          >
+            Delete
+          </button>
+        )}
+      </div>
     </div>
   );
 };

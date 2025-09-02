@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+// import axios from 'axios';
+import { getTasks } from '../api/tasks';
 import TaskList from '../components/TaskList';
 
 const HomePage = () => {
@@ -7,20 +8,12 @@ const HomePage = () => {
 
   useEffect(() => {
     // Se ejecuta cuando carga la pagina x supuesto
-    async function fetchTask() {
-      const res = await axios.get('http://localhost:8000/api/tasks');
-      // console.log(res);
-      setTasks(res.data);
-    }
-    fetchTask();
+    getTasks()
+      .then((res) => setTasks(res.data))
+      .catch((error) => console.log(error));
   }, []);
 
-  return (
-    <>
-      <h1 className='text-3xl font-bold'>HomePage</h1>
-      <TaskList tasks={tasks} />
-    </>
-  );
+  return <TaskList tasks={tasks} />;
 };
 
 export default HomePage;

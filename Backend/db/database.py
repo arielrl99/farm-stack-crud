@@ -40,16 +40,16 @@ async def delete_task(id: str):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail='Task not found')
 
-async def update_task(task: Task):
+async def update_task(task_id: str, task: Task):
     task_dict = task.dict()
-    task_dict.pop('id', None)
+    task_dict.pop('id', None) # Elimina el id para no sobreescribir el de mongoDB
 
-    result = await collection.find_one_and_replace({'_id': ObjectId(task.id)}, task_dict)
+    result = await collection.find_one_and_replace({'_id': ObjectId(task_id)}, task_dict)
     if not result:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail='Task not found')
 
-    updated_task = await collection.find_one({'_id': ObjectId(task.id)})
+    updated_task = await collection.find_one({'_id': ObjectId(task_id)})
     return Task(**task_schema(updated_task))
 
 # # db_client = MongoClient().local
